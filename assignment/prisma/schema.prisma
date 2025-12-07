@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model CourseStudent {
+  id        Int      @map("course_id") @db.UnsignedTinyInt
+  studentId Int      @map("student_id") @db.UnsignedTinyInt
+  grade     Float
+  courses   Courses  @relation(fields: [id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "course_student_courses_id_fk")
+  students  Students @relation(fields: [studentId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "course_student_students_id_fk")
+
+  @@id([id, studentId])
+  @@index([id], map: "idx_fk_course_id")
+  @@index([studentId], map: "idx_fk_student_id")
+  @@map("course_student")
+}
+
+model Courses {
+  id            Int             @id @unique @default(autoincrement()) @db.UnsignedTinyInt
+  subjectId     Int             @map("subject_id")
+  year          Int             @db.Year
+  courseStudent CourseStudent[]
+
+  @@index([subjectId], map: "idx_fk_subject_id")
+  @@map("courses")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model Students {
+  id            Int             @id @unique @default(autoincrement()) @db.UnsignedTinyInt
+  name          String          @db.VarChar(40)
+  courseStudent CourseStudent[]
+
+  @@map("students")
+}
+
+model Subjects {
+  id          Int    @id @unique @default(autoincrement()) @db.UnsignedTinyInt
+  subjectCode String @unique @map("subject_code") @db.Char(6)
+  title       String @db.VarChar(40)
+  credit      Float  @default(3)
+
+  @@map("subjects")
+}
